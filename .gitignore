@@ -1,0 +1,7 @@
+# 本地编译残留（本仓库只保存配置，不保存源码与产物）
+openwrt/
+firmware/
+*.log
+.DS_Store
+.idea/
+.vscode/

@@ -57,7 +57,38 @@ Built-in    : argon theme, UPnP, IPTV(zte), Mesh(zte), FlowProxy
 EOF
 echo "[diy-part2] 已写入版本号 ${FW_VERSION} 与编译时间戳: ${BUILD_TIME}"
 
-# 设备选择“自愈”：若两种符号均未选中，主动写入新版符号兜底
+# ---------------------------------------------------------------------
+# 在 LuCI「状态 -> 固件版本」原有数据末尾追加编译日期时间（北京时间）
+# 渲染在 luci-mod-status 的 10_system.js：
+#   [firmware, luciversion.branch].filter(Boolean).join(' / ')
+# 只在该拼接之后 + ' (Build ...)'，原有版本描述/revision/分支一字不动。
+# 纯显示改动，不碰网络/WoE/配置；匹配不到则安全跳过。
+# ---------------------------------------------------------------------
+echo "[diy-part2] 在固件版本末尾追加编译时间..."
+STATUS_JS="feeds/luci/modules/luci-mod-status/htdocs/luci-static/resources/view/status/include/10_system.js"
+BUILD_STAMP="$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M') CST"
+if [ -f "$STATUS_JS" ]; then
+  STATUS_JS="$STATUS_JS" BUILD_STAMP="$BUILD_STAMP" python3 - <<'PY'
+import os
+p = os.environ["STATUS_JS"]
+stamp = os.environ["BUILD_STAMP"]
+with open(p, encoding="utf-8") as f:
+    s = f.read()
+needle = "[firmware, luciversion.branch].filter(Boolean).join(' / ')"
+replacement = needle + " + ' (Build %s)'" % stamp
+if needle in s:
+    s = s.replace(needle, replacement, 1)
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(s)
+    print("[diy-part2] 固件版本末尾已追加 (Build %s)" % stamp)
+else:
+    print("[diy-part2] WARN: 10_system.js 渲染结构变化，跳过追加（不影响功能）")
+PY
+else
+  echo "[diy-part2] WARN: 未找到 10_system.js，跳过追加（不影响功能）"
+fi
+
+# 设备选择"自愈"：若两种符号均未选中，主动写入新版符号兜底
 if ! grep -qE 'CONFIG_TARGET_DEVICE_zte_zx279133_DEVICE_zte_f7615mv30=y|CONFIG_TARGET_zte_zx279133_DEVICE_zte_f7615mv30=y' .config; then
   echo "[diy-part2] 检测到设备未选中，写入新格式设备符号兜底"
   echo 'CONFIG_TARGET_DEVICE_zte_zx279133_DEVICE_zte_f7615mv30=y' >> .config

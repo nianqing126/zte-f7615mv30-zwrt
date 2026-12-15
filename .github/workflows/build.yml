@@ -1,11 +1,10 @@
 name: 云编译 ZWRT · F7615MV30 固件
 
-# 触发方式：
+# 触发方式（不含 push，推送文件不会触发编译）：
 #   1) 手动触发（Actions 页面 Run workflow，可填写源码分支 / 版本号 / 更新说明）
 #      - 版本号留空时自动使用当前年月日时间（如 20261215-0810）
 #   2) 定时触发：每周五 16:00 UTC（北京时间 00:00）自动编译 next 分支
-#   3) 推送触发：修改 .config / diy 脚本 / 本工作流后推送到 main
-# 每次编译完成后自动发布 Release（含版本号与更新说明）
+# 每次编译同时生成 squashfs-sysupgrade.bin 与 initramfs.itb，并自动发布 Release
 on:
   workflow_dispatch:
     inputs:
@@ -29,13 +28,6 @@ on:
         type: string
   schedule:
     - cron: '0 16 * * 5'
-  push:
-    branches: [main]
-    paths:
-      - '.config'
-      - 'diy-part1.sh'
-      - 'diy-part2.sh'
-      - '.github/workflows/**'
 
 env:
   REPO_URL: https://github.com/fxfall/ZWRT.git
@@ -180,11 +172,17 @@ jobs:
           EOF
           echo "===== 待发布固件 ====="
           ls -lh firmware/
-          COUNT=$(find firmware/ -name '*f7615mv30*squashfs-sysupgrade.bin' | wc -l)
-          if [ "$COUNT" -eq 0 ]; then
-            echo "错误：未找到 sysupgrade 固件，编译可能失败！"
+          SYSUP=$(find firmware/ -name '*f7615mv30*squashfs-sysupgrade.bin' | wc -l)
+          INITRD=$(find firmware/ -name '*f7615mv30*initramfs.itb' | wc -l)
+          if [ "$SYSUP" -eq 0 ]; then
+            echo "错误：未找到 squashfs-sysupgrade.bin，编译可能失败！"
             exit 1
           fi
+          if [ "$INITRD" -eq 0 ]; then
+            echo "错误：未找到独立 initramfs.itb，请检查 .config 中 TARGET_ROOTFS_INITRAMFS / TARGET_ROOTFS_INITRAMFS_SEPARATE 是否已启用！"
+            exit 1
+          fi
+          echo "已确认两种镜像均生成：sysupgrade x${SYSUP}，initramfs.itb x${INITRD}"
 
       - name: 上传编译产物 (Artifact)
         uses: actions/upload-artifact@v4

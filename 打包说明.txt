@@ -1,7 +1,8 @@
 ZWRT · ZTE ZXHN F7615MV30 云编译固件仓库
 ================================================
-打包时间：2026-12-15 08:13:46 CST (GMT+8)
-时间戳  ：20261215-0813
+打包时间：2026-12-15 08:49:11 CST (GMT+8)
+时间戳  ：20261215-0849
+本次修改：取消 push 推送文件自动编译；编译时同时生成独立 initramfs.itb 固件
 源码基线：fxfall/ZWRT (https://github.com/fxfall/ZWRT)，next 分支
 
 仓库内容：
@@ -13,5 +14,7 @@ ZWRT · ZTE ZXHN F7615MV30 云编译固件仓库
   README.md                     使用说明与刷机注意事项
 
 内置功能：Argon 主题（默认）/ UPnP / IPTV(zte) / Mesh(zte) / FlowProxy
+触发方式：手动 + 定时（已取消 push 推送文件自动编译）
 编译参数：手动触发可填 branch / version（默认当前时间）/ update_notes
+镜像产物：squashfs-sysupgrade.bin + 独立 initramfs.itb（打包时强校验两者都存在）
 产物发布：Artifact + 自动发布 Release（tag 带版本号与 commit）

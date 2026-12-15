@@ -47,7 +47,11 @@
    - 在本次 Run 页面底部的 **Artifacts** 下载固件包（名称含版本号与 commit）；
    - 固件会**自动发布到 Releases**：tag 为 `v<版本号>-<commit>`，标题含版本号，正文含更新说明、源码信息与文件说明。
 
-此外，工作流支持**定时编译**（每周五北京时间 00:00 自动编译 `next`，版本号自动取当前时间）和**推送触发**（修改配置文件后推送到 `main` 自动重编）。这两种非手动触发因无输入参数，版本号均自动取当前年月日时间，更新说明显示为默认占位文本。
+此外，工作流支持**定时编译**（每周五北京时间 00:00 自动编译 `next`，版本号自动取当前时间）。**已取消推送触发**——仅修改并推送配置文件不会触发编译，需手动 Run workflow 或等待定时任务。
+
+> 注：定时触发因无输入参数，版本号自动取当前年月日时间，更新说明显示为默认占位文本。
+
+**关于 initramfs 固件**：每次编译**同时生成两种镜像**——`squashfs-sysupgrade.bin`（sysupgrade 落盘）与独立的 `initramfs.itb`（内存引导/救砖）。这依赖 `.config` 中的两项配置：`CONFIG_TARGET_ROOTFS_INITRAMFS=y` 与 `CONFIG_TARGET_ROOTFS_INITRAMFS_SEPARATE=y`（ZWRT 的 PON ONU 走独立 initramfs 机制，只开第一项会把 initramfs 嵌入 sysupgrade 而不产出独立 `.itb`）。工作流在打包时会强校验两种镜像都存在，缺任一即报错终止。
 
 ## 仓库结构
 

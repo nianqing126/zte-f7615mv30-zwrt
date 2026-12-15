@@ -1,0 +1,17 @@
+ZWRT · ZTE ZXHN F7615MV30 云编译固件仓库
+================================================
+打包时间：2026-12-15 08:13:46 CST (GMT+8)
+时间戳  ：20261215-0813
+源码基线：fxfall/ZWRT (https://github.com/fxfall/ZWRT)，next 分支
+
+仓库内容：
+  .github/workflows/build.yml   云编译工作流（含版本号/更新说明输入、自动发布 Release）
+  .config                       defconfig 种子配置（设备 + 内置插件）
+  diy-part1.sh                  预处理脚本（feeds 后）
+  diy-part2.sh                  后处理脚本（默认主题/版本号/时间备注/设备校验）
+  .gitignore                    忽略规则
+  README.md                     使用说明与刷机注意事项
+
+内置功能：Argon 主题（默认）/ UPnP / IPTV(zte) / Mesh(zte) / FlowProxy
+编译参数：手动触发可填 branch / version（默认当前时间）/ update_notes
+产物发布：Artifact + 自动发布 Release（tag 带版本号与 commit）

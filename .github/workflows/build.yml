@@ -66,6 +66,8 @@ jobs:
         env:
           INPUT_VERSION: ${{ inputs.version }}
         run: |
+          # 统一使用北京时间，避免 GitHub Runner 默认 UTC 导致时间与页面/版本不一致
+          export TZ=Asia/Shanghai
           echo "date=$(date +%Y%m%d)" >> "$GITHUB_OUTPUT"
           echo "stamp=$(date '+%Y%m%d-%H%M')" >> "$GITHUB_OUTPUT"
           echo "datetime=$(date '+%Y-%m-%d %H:%M:%S %Z')" >> "$GITHUB_OUTPUT"

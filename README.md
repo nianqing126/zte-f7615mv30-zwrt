@@ -2,7 +2,7 @@
 
 基于 GitHub Actions 的在线云编译仓库，一键编译 [fxfall/ZWRT](https://github.com/fxfall/ZWRT) 针对 **中兴 ZXHN F7615MV30**（中国移动 Wi-Fi 6 光猫，vid=83）的固件。
 
-> **为什么能编译**：上游 ZWRT 已于 2026-12-14 合入对 `F7615MV30` 的原生适配（PR #234，`next` 分支），设备标识 `zte_f7615mv30`，属于 `zte/zx279133` 平台，架构 `aarch64_cortex-a53`。本仓库只负责配置与云端自动化，不修改上游源码。
+> **为什么能编译**：上游 ZWRT 已于 2026-12-14 合入对 `F7615MV30` 的原生适配（PR #234，`next` 分支），设备标识 `zte_f7615mv30`，属于 `zte/zx279133` 平台，架构 `aarch64_cortex-a53`。本仓库只负责配置与云端自动化；构建时由 `diy-part1.sh` / `diy-part2.sh` 按需注入补丁与版本信息，不修改上游仓库本身。
 
 ## 设备与固件概况
 
@@ -32,6 +32,8 @@
 > 上游实机状态：`sysupgrade` 落盘冷启、MT7916 WOE、2.5G/1G、双 USB、`zwrt-ppu-selftest 9/9 PASS` 均已跑通，仅待带纤验证 O5 注册。
 
 **版本号与时间备注**：每次编译的版本号、更新说明、时间戳会写入三处——① 固件内 `/etc/zwrt-buildinfo`（含版本/设备/分支/commit/时间/内置功能，可在路由器内 `cat` 查看）；② 产物包内 `编译信息.txt`；③ 自动发布的 Release（版本号作为 tag、更新说明作为正文）。
+
+> **编译时间与 #297 修复**：管理页面「固件版本」中的 `(Build YYYY-MM-DD HH:MM CST)` 通过 `/etc/openwrt_release` 与 `/etc/os-release` 注入，与版本号使用同一北京时间。构建时默认保留 MT7916 WOE 0-CPU 硬件卸载、关闭会卡死上行的 ZX279133 硬件 BA Reorder（上游 issue #297 规避方案）；若上游补丁锚点发生变化，构建会报错中止。如需按上游原样编译，可在工作流中设置环境变量 `ZWRT_KEEP_HW_REORDER=1`。
 
 ## 快速开始
 

@@ -38,8 +38,8 @@ echo "[diy-part2] 已设置 Argon 为默认 LuCI 主题"
 # ---------------------------------------------------------------------
 # 写入固件编译时间戳到 /etc/zwrt-buildinfo（打包备注时间，可在路由器内查看）
 # ---------------------------------------------------------------------
-BUILD_TIME="$(date '+%Y-%m-%d %H:%M:%S %Z')"
-FW_VERSION="${FW_VERSION:-$(date '+%Y%m%d-%H%M')}"
+BUILD_TIME="$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S %Z')"
+FW_VERSION="${FW_VERSION:-$(TZ=Asia/Shanghai date '+%Y%m%d-%H%M')}"
 SRC_COMMIT="${SRC_COMMIT:-unknown}"
 SRC_BRANCH_ACTUAL="${SRC_BRANCH_ACTUAL:-next}"
 mkdir -p package/base-files/files/etc
@@ -64,28 +64,38 @@ echo "[diy-part2] 已写入版本号 ${FW_VERSION} 与编译时间戳: ${BUILD_T
 # 只在该拼接之后 + ' (Build ...)'，原有版本描述/revision/分支一字不动。
 # 纯显示改动，不碰网络/WoE/配置；匹配不到则安全跳过。
 # ---------------------------------------------------------------------
-echo "[diy-part2] 在固件版本末尾追加编译时间..."
-STATUS_JS="feeds/luci/modules/luci-mod-status/htdocs/luci-static/resources/view/status/include/10_system.js"
+# ---------------------------------------------------------------------
+# 将编译日期时间写入 release 元数据（页面显示），派生于同一个 FW_VERSION
+# 使「固件版本描述」与固件文件名/Release 版本号的时间完全一致。
+# LuCI 状态页的固件版本读取 boardinfo.release.description，即 /etc/openwrt_release
+# 的 DISTRIB_DESCRIPTION；不用改静态 JS，也避免浏览器缓存旧 10_system.js。
+# ---------------------------------------------------------------------
 BUILD_STAMP="$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M') CST"
-if [ -f "$STATUS_JS" ]; then
-  STATUS_JS="$STATUS_JS" BUILD_STAMP="$BUILD_STAMP" python3 - <<'PY'
-import os
-p = os.environ["STATUS_JS"]
-stamp = os.environ["BUILD_STAMP"]
-with open(p, encoding="utf-8") as f:
-    s = f.read()
-needle = "[firmware, luciversion.branch].filter(Boolean).join(' / ')"
-replacement = needle + " + ' (Build %s)'" % stamp
-if needle in s:
-    s = s.replace(needle, replacement, 1)
-    with open(p, "w", encoding="utf-8") as f:
-        f.write(s)
-    print("[diy-part2] 固件版本末尾已追加 (Build %s)" % stamp)
-else:
-    print("[diy-part2] WARN: 10_system.js 渲染结构变化，跳过追加（不影响功能）")
-PY
+if [[ "${FW_VERSION:-}" =~ ^v?([0-9]{4})([0-9]{2})([0-9]{2})-([0-9]{2})([0-9]{2})$ ]]; then
+    BUILD_STAMP="${BASH_REMATCH[1]}-${BASH_REMATCH[2]}-${BASH_REMATCH[3]} ${BASH_REMATCH[4]}:${BASH_REMATCH[5]} CST"
+fi
+BUILD_LABEL="Build ${BUILD_STAMP}"
+RELEASE_T="package/base-files/files/etc/openwrt_release"
+if [ -f "$RELEASE_T" ]; then
+    if grep -q '(Build ' "$RELEASE_T"; then
+        echo "[diy-part2] release description 已包含 Build 标记，跳过"
+    else
+        sed -i "s|^\(DISTRIB_DESCRIPTION='.*\)'\$|\1 (${BUILD_LABEL})'|" "$RELEASE_T"
+        echo "[diy-part2] 已写入 release description: ${BUILD_LABEL}"
+    fi
 else
-  echo "[diy-part2] WARN: 未找到 10_system.js，跳过追加（不影响功能）"
+    echo "[diy-part2] WARN: 未找到 $RELEASE_T，跳过版本描述注入"
+fi
+OSREL_T="package/base-files/files/usr/lib/os-release"
+if [ -f "$OSREL_T" ]; then
+    if grep -q '(Build ' "$OSREL_T"; then
+        echo "[diy-part2] os-release 已包含 Build 标记，跳过"
+    else
+        sed -i "s|^\(OPENWRT_RELEASE=.*\)\"\$|\1 (${BUILD_LABEL})\"|" "$OSREL_T"
+        echo "[diy-part2] 已写入 os-release: ${BUILD_LABEL}"
+    fi
+else
+    echo "[diy-part2] WARN: 未找到 $OSREL_T，跳过 os-release 注入"
 fi
 
 # 设备选择"自愈"：若两种符号均未选中，主动写入新版符号兜底

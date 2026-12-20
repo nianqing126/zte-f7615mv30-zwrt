@@ -80,7 +80,7 @@ cd /tmp/factory-backup && sha256sum mtd*.bin > sha256sums.txt && cat sha256sums.
 
 ```bash
 # 电脑上执行（内存版 root 默认无密码）
-scp -O -r root@192.168.1.1:/tmp/factory-backup ./f7615mv30-factory-backup
+scp -O -r root@192.168.15.1:/tmp/factory-backup ./f7615mv30-factory-backup
 ```
 
 > `/dev/mtdN` 是字符设备（按擦除块读）；也可用 `/dev/mtdblockN`（块设备）。带 `read-only` 标记的原厂区在 ZWRT 里仍可读，不会被挂载改写。
@@ -142,7 +142,7 @@ tftpput 0x88000000 0x10000000 fullflash.bin
 dd if=/dev/mtd0 of=/tmp/fullflash.bin bs=128k
 # 说明：若 /dev/mtd0 在 ZWRT 下仅为 u-boot(3MiB)，则整片备份请用 A2（原厂 shell）
 sha256sum /tmp/fullflash.bin
-scp -O root@192.168.1.1:/tmp/fullflash.bin ./fullflash.bin
+scp -O root@192.168.15.1:/tmp/fullflash.bin ./fullflash.bin
 ```
 
 > ZWRT 内存版把 `mtd0` 定义为 `u-boot`(3 MiB)，并非整片视图。因此**在 ZWRT 下做全片备份不可靠**，全片备份请以 **B1（U-Boot `sf read`）** 或 **A2（原厂 shell，能读到 `whole flash` mtd0）** 为准。若两者都不可行，则至少完成方式 A 的关键区备份，可满足绝大多数救砖与回退需求。

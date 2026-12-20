@@ -36,6 +36,26 @@ chmod +x package/base-files/files/etc/uci-defaults/99-zwrt-argon-theme
 echo "[diy-part2] 已设置 Argon 为默认 LuCI 主题"
 
 # ---------------------------------------------------------------------
+# 将默认 LAN 地址改为 192.168.15.1/24（上游 config_generate 默认 192.168.1.1）。
+# 首次启动时 OpenWrt 的 config_generate 先生成 network.lan（static），
+# 本脚本用 99-zz- 前缀排在其后执行，覆盖 LAN IP 并确保 DHCPv4 开启。
+# 只作用于本机型固件，不依赖 board_name 判断。
+# ---------------------------------------------------------------------
+cat > package/base-files/files/etc/uci-defaults/99-zz-f7615mv30-network <<'EOF'
+#!/bin/sh
+[ "$(uci -q get network.lan.proto)" = "static" ] || exit 0
+uci -q set network.lan.ipaddr='192.168.15.1'
+uci -q set network.lan.netmask='255.255.255.0'
+uci -q set dhcp.lan.dhcpv4='server'
+uci -q delete dhcp.lan.ignore
+uci -q commit network
+uci -q commit dhcp
+exit 0
+EOF
+chmod +x package/base-files/files/etc/uci-defaults/99-zz-f7615mv30-network
+echo "[diy-part2] 已设置默认 LAN 地址为 192.168.15.1/24"
+
+# ---------------------------------------------------------------------
 # 写入固件编译时间戳到 /etc/zwrt-buildinfo（打包备注时间，可在路由器内查看）
 # ---------------------------------------------------------------------
 BUILD_TIME="$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S %Z')"

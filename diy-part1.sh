@@ -23,12 +23,12 @@ grep -q 'CONFIG_TARGET_DEVICE_zte_zx279133_DEVICE_zte_f7615mv30=y' .config || \
 # 上游 issue #297 修复：保留 MT7916 WOE 0-CPU 无线硬件卸载
 # （mt7915e zte_woe_en 保持 true），仅关闭 ZX279133 硬件 BA Reorder 引擎；
 # WOE RX 走 PPU D-16b 顺序路径，由 mac80211 软件完成 BA 重排。
-# 注意：替换必须严格保持 2 行，不能改变 200 补丁新增文件 hunk 的行数。
-# 若上游改动锚点，默认直接报错中止，避免静默编出带硬件 Reorder 的问题固件；
-# 如需按上游原样编译，可设置 ZWRT_KEEP_HW_REORDER=1。
+# 默认：跟随上游（硬件 BA Reorder 开启，依赖上游 e8e63f4f56 的 watchdog/遥测加固）。
+# 如需关闭硬件 BA Reorder（回退到旧的稳定方案），设置 ZWRT_KEEP_HW_REORDER=0。
+# 替换严格保持 5 行，与上游新锚点行数一致，确保 hunk 行数不变。
 # ---------------------------------------------------------------------
 WOE_PATCH="package/kernel/mt76/patches/200-zte-mt7915-woe-0cpu-offload.patch"
-if [ "${ZWRT_KEEP_HW_REORDER:-0}" != "1" ]; then
+if [ "${ZWRT_KEEP_HW_REORDER:-1}" != "1" ]; then
     if [ ! -f "$WOE_PATCH" ]; then
         echo "错误：#297 修复找不到 $WOE_PATCH（上游可能调整了补丁路径）" >&2
         exit 1
@@ -39,12 +39,18 @@ path = sys.argv[1]
 with open(path, "r", encoding="utf-8") as f:
     src = f.read()
 old = (
-    "+\tif (!zte_woe_reorder_init(true, ZTE_WOE_REORDER_DEFAULT_BAIDS))\n"
+    "+\tif (!zte_woe_reorder_init(true,\n"
+    "+\t\t\t\t  totalram_pages() <= MT7915_ZTE_WOE_LOWMEM_PAGES ?\n"
+    "+\t\t\t\t  ZTE_WOE_REORDER_DEFAULT_BAIDS :\n"
+    "+\t\t\t\t  ZTE_WOE_REORDER_MAX_BAIDS))\n"
     "+\t\tctx->reorder_ready = true;\n"
 )
 new = (
     "+\tif (!zte_woe_reorder_init(false, 0U)) /* #297: keep WOE, skip HW BA reorder */\n"
     "+\t\tctx->reorder_ready = false;\n"
+    "+\t\t/* upstream dynamic BAID selection removed for #297 */\n"
+    "+\t\t/* (kept 5 lines to preserve new-file hunk line count) */\n"
+    "+\t\t(void)0;\n"
 )
 if old in src:
     with open(path, "w", encoding="utf-8") as f:
@@ -55,7 +61,7 @@ elif new in src:
 else:
     print("ERROR: #297 WOE reorder_init hook not found (upstream changed 200 patch).", file=sys.stderr)
     print("       Refusing to build WOE-enabled kernel with broken HW BA reorder.", file=sys.stderr)
-    print("       Re-check 200-zte-mt7915-woe-0cpu-offload.patch or set ZWRT_KEEP_HW_REORDER=1 intentionally.", file=sys.stderr)
+    print("       Re-check 200-zte-mt7915-woe-0cpu-offload.patch or check upstream 200 patch anchor.", file=sys.stderr)
     sys.exit(1)
 PYEOF_WOE
 fi

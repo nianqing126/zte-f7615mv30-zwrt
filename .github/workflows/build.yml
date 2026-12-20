@@ -186,6 +186,30 @@ jobs:
           fi
           echo "已确认两种镜像均生成：sysupgrade x${SYSUP}，initramfs.itb x${INITRD}"
 
+      - name: 按版本号重命名固件产物
+        env:
+          FW_VERSION: ${{ steps.stamp.outputs.version }}
+        run: |
+          # 与 SK-D847N 仓库保持一致：固件文件名带编译日期时间版本号
+          case "$FW_VERSION" in
+            v*) VER="$FW_VERSION" ;;
+            *)  VER="v${FW_VERSION}" ;;
+          esac
+          PREFIX="zte-f7615mv30-zwrt-${VER}"
+          cd firmware
+          SYSUP_SRC=$(find . -maxdepth 1 -name '*f7615mv30*squashfs-sysupgrade.bin' | head -1)
+          INITRD_SRC=$(find . -maxdepth 1 -name '*f7615mv30*initramfs.itb' | head -1)
+          mv -f "$SYSUP_SRC" "${PREFIX}-squashfs-sysupgrade.bin"
+          mv -f "$INITRD_SRC" "${PREFIX}-initramfs.itb"
+          # 源码自带的 sha256sums 记录的是旧文件名，删除后重新生成带版本的校验和
+          rm -f sha256sums
+          sha256sum "${PREFIX}-squashfs-sysupgrade.bin" "${PREFIX}-initramfs.itb" > "${PREFIX}-SHA256SUMS"
+          # 刷新包内编译信息中的产物文件名为实际产物名
+          sed -i "s|squashfs-sysupgrade.bin（sysupgrade 落盘）|${PREFIX}-squashfs-sysupgrade.bin（sysupgrade 落盘）|" 编译信息.txt
+          sed -i "s|initramfs.itb（内存引导 / 救砖验证）|${PREFIX}-initramfs.itb（内存引导 / 救砖验证）|" 编译信息.txt
+          echo "===== 重命名后产物 ====="
+          ls -lh
+
       - name: 上传编译产物 (Artifact)
         uses: actions/upload-artifact@v4
         with:
@@ -216,8 +240,9 @@ jobs:
             ${{ env.UPDATE_NOTES || '（本次构建未提供更新说明）' }}
 
             ### 文件说明
-            - `*squashfs-sysupgrade.bin`：系统升级固件（sysupgrade 落盘）
-            - `*initramfs.itb`：内存引导镜像（首次刷机 / 救砖验证用）
+            - `zte-f7615mv30-zwrt-v${{ steps.stamp.outputs.version }}-squashfs-sysupgrade.bin`：系统升级固件（sysupgrade 落盘）
+            - `zte-f7615mv30-zwrt-v${{ steps.stamp.outputs.version }}-initramfs.itb`：内存引导镜像（首次刷机 / 救砖验证用）
+            - `zte-f7615mv30-zwrt-v${{ steps.stamp.outputs.version }}-SHA256SUMS`：校验和
 
             > ⚠️ 刷机前请务必阅读仓库 README 中的「刷机注意事项」，保留原厂固件与校准分区备份。
           files: firmware/*

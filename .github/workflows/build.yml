@@ -33,7 +33,14 @@ env:
   REPO_URL: https://github.com/fxfall/ZWRT.git
   DEVICE_NAME: zte_f7615mv30
   TARGET_DIR: bin/targets/zte/zx279133
-  CCACHE_DIR: /home/runner/.cache/ccache
+  # OpenWrt rules.mk 会把 CCACHE_DIR 固定为 $(TOPDIR)/.ccache，即 openwrt/.ccache；
+  # 这里用绝对路径，避免 working-directory: openwrt 的步骤里相对路径解析错位。
+  CCACHE_DIR: ${{ github.workspace }}/openwrt/.ccache
+  # 按编译器内容哈希校验，避免 CI 每次重建 toolchain 时间戳变化导致 ccache 缓存失效
+  CCACHE_COMPILERCHECK: content
+  CCACHE_SLOPPINESS: file_macro,locale,time_macros
+  # 单份缓存上限 4G，避免撞上 GitHub 仓库免费 10GB 缓存总额
+  CCACHE_MAXSIZE: 4G
 
 jobs:
   build:
@@ -95,14 +102,17 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ env.CCACHE_DIR }}
-          key: ccache-${{ runner.os }}-${{ env.DEVICE_NAME }}-${{ steps.stamp.outputs.date }}-${{ hashFiles('.config', 'diy-part1.sh', 'diy-part2.sh') }}
+          # key 不写死日期：用 run_id 保证每次构建都能回写增量缓存；
+          # 用 restore-keys 前缀命中上一次的缓存，避免每天从头编译。
+          key: ccache-${{ runner.os }}-${{ env.DEVICE_NAME }}-${{ hashFiles('.config', 'diy-part1.sh', 'diy-part2.sh') }}-${{ github.run_id }}
           restore-keys: |
+            ccache-${{ runner.os }}-${{ env.DEVICE_NAME }}-${{ hashFiles('.config', 'diy-part1.sh', 'diy-part2.sh') }}-
             ccache-${{ runner.os }}-${{ env.DEVICE_NAME }}-
 
       - name: 配置 ccache
         run: |
           mkdir -p "$CCACHE_DIR"
-          ccache -M 8G
+          ccache -M 4G
           ccache -z
 
       - name: 安装 Feeds

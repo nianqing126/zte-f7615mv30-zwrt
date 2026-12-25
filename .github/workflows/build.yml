@@ -175,7 +175,7 @@ jobs:
           源码分支   : ${{ env.SRC_BRANCH_ACTUAL }}
           源码提交   : ${{ env.SRC_COMMIT }}
           编译时间   : ${{ steps.stamp.outputs.datetime }}
-          内置功能   : Argon 主题 / UPnP / IPTV(zte) / Mesh(zte) / FlowProxy
+          内置功能   : Argon 主题 / UPnP / IPTV(zte) / Mesh(zte) / FlowProxy / NPU 超频(zte-oc)
           产物       : squashfs-sysupgrade.bin（sysupgrade 落盘）
                        initramfs.itb（内存引导 / 救砖验证）
           更新说明   :
@@ -244,7 +244,7 @@ jobs:
             - 编译时间：${{ steps.stamp.outputs.datetime }}
             - 目标平台：`zte/zx279133`，设备：`zte_f7615mv30`
             - 内核：Linux 7.3.x（ImmortalWrt 25.12）
-            - 内置功能：Argon 主题 / UPnP / IPTV(zte) / Mesh(zte) / FlowProxy
+            - 内置功能：Argon 主题 / UPnP / IPTV(zte) / Mesh(zte) / FlowProxy / NPU 超频(zte-oc)
 
             ### 更新说明
             ${{ env.UPDATE_NOTES || '（本次构建未提供更新说明）' }}

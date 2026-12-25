@@ -28,6 +28,7 @@
 | IPTV | `luci-app-zte-iptv` | ZWRT 专用：桥接 / Pure-fw4 OMCProxy / MSD Hub，含 `zte-iptv-omcproxy`、`zte-iptv-msd` |
 | Mesh | `luci-app-zte-mesh` | ZWRT 专用，含 `zte-meshd` 守护进程 |
 | FlowProxy | `luci-app-flowproxy` | ZWRT 流式转发（NPU 场景） |
+| NPU 超频 | `luci-app-zte-oc` | ZX279133 NPU/CCI/NPPT 频率调节，LuCI「系统」菜单可调，含 20s 确认回滚保护 |
 
 > 上游实机状态：`sysupgrade` 落盘冷启、MT7916 WOE、2.5G/1G、双 USB、`zwrt-ppu-selftest 9/9 PASS` 均已跑通，仅待带纤验证 O5 注册。
 

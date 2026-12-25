@@ -73,7 +73,7 @@ Source      : fxfall/ZWRT
 Branch      : ${SRC_BRANCH_ACTUAL}
 Commit      : ${SRC_COMMIT}
 Build Time  : ${BUILD_TIME}
-Built-in    : argon theme, UPnP, IPTV(zte), Mesh(zte), FlowProxy
+Built-in    : argon theme, UPnP, IPTV(zte), Mesh(zte), FlowProxy, NPU OC(zte-oc)
 EOF
 echo "[diy-part2] 已写入版本号 ${FW_VERSION} 与编译时间戳: ${BUILD_TIME}"
 

@@ -3,7 +3,7 @@ name: 云编译 ZWRT · F7615MV30 固件
 # 触发方式（不含 push，推送文件不会触发编译）：
 #   1) 手动触发（Actions 页面 Run workflow，可填写源码分支 / 版本号 / 更新说明）
 #      - 版本号留空时自动使用当前年月日时间（如 20261215-0810）
-#   2) 定时触发：每周五 16:00 UTC（北京时间 00:00）自动编译 next 分支
+#   2) 定时触发：每天 22:00 UTC（北京时间次日 06:00）自动编译 next 分支
 # 每次编译同时生成 squashfs-sysupgrade.bin 与 initramfs.itb，并自动发布 Release
 on:
   workflow_dispatch:
@@ -27,7 +27,7 @@ on:
         default: ''
         type: string
   schedule:
-    - cron: '0 16 * * 5'
+    - cron: '0 22 * * *'   # 每天北京时间 06:00（UTC 22:00）自动编译 next 分支
 
 env:
   REPO_URL: https://github.com/fxfall/ZWRT.git

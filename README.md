@@ -2,7 +2,7 @@
 
 基于 GitHub Actions 的在线云编译仓库，一键编译 [fxfall/ZWRT](https://github.com/fxfall/ZWRT) 针对 **中兴 ZXHN F7615MV30**（中国移动 Wi-Fi 6 光猫，vid=83）的固件。
 
-> **为什么能编译**：上游 ZWRT 已于 2026-12-14 合入对 `F7615MV30` 的原生适配（PR #234，`next` 分支），设备标识 `zte_f7615mv30`，属于 `zte/zx279133` 平台，架构 `aarch64_cortex-a53`。本仓库只负责配置与云端自动化；构建时由 `diy-part1.sh` / `diy-part2.sh` 按需注入补丁与版本信息，不修改上游仓库本身。
+> **为什么能编译**：上游 ZWRT 已于 2026-12-14 合入对 `F7615MV30` 的原生适配（PR #234，原 `next` 分支，现已并入 `master` 主线），设备标识 `zte_f7615mv30`，属于 `zte/zx279133` 平台，架构 `aarch64_cortex-a53`。本仓库只负责配置与云端自动化；构建时由 `diy-part1.sh` / `diy-part2.sh` 按需注入补丁与版本信息，不修改上游仓库本身。
 
 ## 设备与固件概况
 
@@ -41,7 +41,7 @@
 1. 点击本仓库右上角 **Fork**，复制到你自己的 GitHub 账号下。
 2. 进入你 Fork 的仓库，打开 **Actions** 标签页，首次使用需启用工作流（首次运行会提示 "I understand my workflows, go ahead and enable them"）。
 3. 在左侧选择工作流 **「云编译 ZWRT · F7615MV30 固件」**，点击 **Run workflow**，填写参数：
-   - `branch`：选择源码分支，推荐 `next`（v4.0 主线，已包含 F7615MV30 适配）；`master` 为旧基线。
+   - `branch`：选择源码分支，当前仅 `master`（原 `next` 已删除，其内容全部并入 `master` 主线，已包含 F7615MV30 适配）。
    - `version`：固件版本号。**留空则默认使用当前年月日时间**（如 `20261215-0810`）；也可自定义（如 `2026.12-稳定版`）。
    - `update_notes`：本次更新说明，可多行，会写入 Release 正文与包内说明文件。
 4. 点击 **Run workflow** 启动编译。编译通常耗时约 30–90 分钟，取决于 GitHub Runner 负载与缓存命中情况。
@@ -50,7 +50,7 @@
    - 在本次 Run 页面底部的 **Artifacts** 下载固件包（名称含版本号与 commit）；
    - 固件会**自动发布到 Releases**：tag 为 `v<版本号>-<commit>`，标题含版本号，正文含更新说明、源码信息与文件说明。
 
-此外，工作流支持**定时编译**（每周五北京时间 00:00 自动编译 `next`，版本号自动取当前时间）。**已取消推送触发**——仅修改并推送配置文件不会触发编译，需手动 Run workflow 或等待定时任务。
+此外，工作流支持**定时编译**（每天北京时间 06:00 自动编译 `master`，版本号自动取当前时间）。**已取消推送触发**——仅修改并推送配置文件不会触发编译，需手动 Run workflow 或等待定时任务。
 
 > 注：定时触发因无输入参数，版本号自动取当前年月日时间，更新说明显示为默认占位文本。
 
@@ -89,7 +89,7 @@
    mtd read kernel 0x88000000; bootm 0x88000000#config-1
    ```
    否则设备会重启进入被清空的原厂槽位。
-5. **风险提示**：刷机有变砖风险，请具备 TTL 串口救援能力后再操作，并严格遵循上游 [docs/README.md](https://github.com/fxfall/ZWRT/blob/next/docs/README.md) 中的机型刷机教程与分区红线。
+5. **风险提示**：刷机有变砖风险，请具备 TTL 串口救援能力后再操作，并严格遵循上游 [docs/README.md](https://github.com/fxfall/ZWRT/blob/master/docs/README.md) 中的机型刷机教程与分区红线。
 
 ## 致谢与许可
 

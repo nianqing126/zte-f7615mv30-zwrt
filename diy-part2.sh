@@ -61,7 +61,7 @@ echo "[diy-part2] 已设置默认 LAN 地址为 192.168.15.1/24"
 BUILD_TIME="$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S %Z')"
 FW_VERSION="${FW_VERSION:-$(TZ=Asia/Shanghai date '+%Y%m%d-%H%M')}"
 SRC_COMMIT="${SRC_COMMIT:-unknown}"
-SRC_BRANCH_ACTUAL="${SRC_BRANCH_ACTUAL:-next}"
+SRC_BRANCH_ACTUAL="${SRC_BRANCH_ACTUAL:-master}"
 mkdir -p package/base-files/files/etc
 cat > package/base-files/files/etc/zwrt-buildinfo <<EOF
 ZWRT Firmware Build Info

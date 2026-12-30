@@ -3,7 +3,7 @@ ZWRT · ZTE ZXHN F7615MV30 云编译固件仓库
 打包时间：2026-12-15 08:49:11 CST (GMT+8)
 时间戳  ：20261215-0849
 本次修改：取消 push 推送文件自动编译；编译时同时生成独立 initramfs.itb 固件
-源码基线：fxfall/ZWRT (https://github.com/fxfall/ZWRT)，next 分支
+源码基线：fxfall/ZWRT (https://github.com/fxfall/ZWRT)，master 分支
 
 仓库内容：
   .github/workflows/build.yml   云编译工作流（含版本号/更新说明输入、自动发布 Release）

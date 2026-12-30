@@ -275,6 +275,6 @@ dd if=/tmp/fullflash.bin of=/dev/mtdblock0 bs=128k
 - **Secure Boot 机型**：`parameter tags`、`wlan` 一旦丢失且无备份，基本无法自助恢复，只能返厂或找专用校准工具。
 - **不要跨机型套用偏移**：F7615MV30 的 `kernel@0x1700000`、`ubi@0x2700000`(217 MiB, `mtd7`)、前 23 MiB 六只读区、无 `bbt_reserved` 均为本机型专有。
 - **备份不是可选项**：本文所有回退路径都依赖事先备份。没有备份 = 没有回头路。
-- 刷机与回退均有变砖风险，操作前请确保已完整阅读 [刷机教程](ttl-flash-f7615mv30.md) 与上游 [docs/README.md](https://github.com/fxfall/ZWRT/blob/next/docs/README.md)。
+- 刷机与回退均有变砖风险，操作前请确保已完整阅读 [刷机教程](ttl-flash-f7615mv30.md) 与上游 [docs/README.md](https://github.com/fxfall/ZWRT/blob/master/docs/README.md)。
 
 > 固件与适配遵循上游 [fxfall/ZWRT](https://github.com/fxfall/ZWRT)（GPL-2.0-only）。原厂分区表数据来源：PR #234 实机采集（已脱敏）。
